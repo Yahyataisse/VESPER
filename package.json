@@ -1,0 +1,25 @@
+{
+  "name": "vesper-cloud",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The evening star of your data. Your files. Your rules. Your server.",
+  "workspaces": ["server", "client"],
+  "scripts": {
+    "dev": "concurrently -k \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm --workspace server run dev",
+    "dev:client": "npm --workspace client run dev",
+    "build": "npm --workspace server run build && npm --workspace client run build",
+    "start": "npm --workspace server run start",
+    "test": "npm --workspace server run test",
+    "lint": "npm --workspace server run lint && npm --workspace client run lint",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "prettier": "^3.4.2",
+    "typescript-eslint": "^8.18.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": { "node": ">=22.13" }
+}

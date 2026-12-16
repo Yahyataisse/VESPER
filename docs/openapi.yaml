@@ -1,0 +1,143 @@
+openapi: 3.1.0
+info:
+  title: VESPER API
+  version: 0.1.0
+  description: REST API for the VESPER self-hosted personal cloud.
+servers:
+  - url: http://localhost:4000/api
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: Service is healthy
+  /setup/status:
+    get:
+      summary: First-run setup status
+      responses:
+        '200':
+          description: Setup state
+  /setup:
+    post:
+      summary: Create the first owner account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      responses:
+        '201':
+          description: Owner account created
+        '409':
+          description: Setup already completed
+  /auth/login:
+    post:
+      summary: Sign in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      responses:
+        '200':
+          description: Signed-in account and bearer token
+  /files:
+    get:
+      summary: Search and list files owned by current account
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string }
+        - in: query
+          name: starred
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: File collection
+    post:
+      summary: Upload one file as multipart form data
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        '201':
+          description: File uploaded
+  /files/{id}/download:
+    get:
+      summary: Download a file
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/FileId'
+      responses:
+        '200':
+          description: File bytes
+  /files/{id}/favorite:
+    patch:
+      summary: Toggle file favorite state
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/FileId'
+      responses:
+        '200':
+          description: Updated file
+  /files/{id}/shares:
+    post:
+      summary: Create a Star Link
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/FileId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password: { type: string, minLength: 8 }
+                expiresAt: { type: string, format: date-time }
+                maxDownloads: { type: integer, minimum: 1 }
+      responses:
+        '201':
+          description: Share created
+  /usage:
+    get:
+      summary: Storage usage for current account
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Usage values
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    FileId:
+      in: path
+      name: id
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 12, maxLength: 128 }
+        name: { type: string, maxLength: 80 }

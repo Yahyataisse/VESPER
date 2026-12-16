@@ -1,0 +1,27 @@
+services:
+  vesper:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: vesper-cloud:local
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      VESPER_DATA_DIR: /data
+      DATABASE_PATH: /data/vesper.sqlite
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:4000}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:4000}
+    ports:
+      - "${VESPER_PORT:-4000}:4000"
+    volumes:
+      - vesper-data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+volumes:
+  vesper-data:
